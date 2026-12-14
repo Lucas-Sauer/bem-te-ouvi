@@ -1,5 +1,5 @@
 // TELA 2: formulário de cadastro (/cadastro) e de edição (/editar/:id), com foto e áudio opcionais.
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Campo from '../components/Campo.jsx';
 import Icone from '../components/Icone.jsx';
@@ -45,6 +45,7 @@ function Formulario({ aveInicial }) {
   const [imagem, setImagem] = useState(aveInicial?.imagem ?? '');
   const [chaveImagem, setChaveImagem] = useState(0); // troca a chave para limpar o campo de arquivo
   const [lendoImagem, setLendoImagem] = useState(false);
+  const campoImagem = useRef(null);
   const [etapa, setEtapa] = useState(''); // '', 'verificando' ou 'salvando'
   const { notificar } = useToast();
   const navegar = useNavigate();
@@ -153,16 +154,35 @@ function Formulario({ aveInicial }) {
         <Campo id="nota" rotulo="Notas de campo e comportamento" obrigatorio como="textarea" rows={4} ajuda="Entre 5 e 1000 caracteres." placeholder="Descreva o som, o comportamento ou as condições do local" {...props('nota')} />
 
         <div>
-          <Campo
+          {/* O campo de arquivo nativo fica escondido: só o botão abre a janela de escolha */}
+          <span id="rotulo-imagem" className="rotulo">Foto da ave (opcional)</span>
+          <input
             key={chaveImagem}
+            ref={campoImagem}
             id="imagem"
-            rotulo="Foto da ave (opcional)"
+            name="imagem"
             type="file"
+            className="hidden"
+            tabIndex={-1}
             accept="image/jpeg,image/png,image/webp"
-            ajuda="JPG, PNG ou WebP, até 5 MB. A foto é reduzida automaticamente."
-            erro={erros.imagem}
             onChange={escolherImagem}
           />
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              className="btn-primario !py-2"
+              onClick={() => campoImagem.current?.click()}
+              disabled={ocupado}
+              aria-labelledby="rotulo-imagem botao-imagem"
+              aria-describedby={['ajuda-imagem', erros.imagem && 'erro-imagem'].filter(Boolean).join(' ')}
+            >
+              <Icone nome="imagem" />
+              <span id="botao-imagem">{imagem ? 'Trocar foto' : 'Escolher foto'}</span>
+            </button>
+            <span className="text-sm text-neutral-600">{imagem ? 'Foto selecionada' : 'Nenhuma foto escolhida'}</span>
+          </div>
+          <p id="ajuda-imagem" className="text-xs text-neutral-600 mt-1">JPG, PNG ou WebP, até 5 MB. A foto é reduzida automaticamente.</p>
+          {erros.imagem && <p id="erro-imagem" className="msg-erro" role="alert">{erros.imagem}</p>}
           {imagem && (
             <div className="flex items-center gap-4 mt-3">
               <img src={imagem} alt="Pré-visualização da foto escolhida" className="w-28 h-28 object-contain bg-neutral-100 rounded-lg border border-neutral-200" />

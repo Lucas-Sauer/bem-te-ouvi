@@ -1,6 +1,6 @@
 // TELA 3: ficha do registro escolhido (/detalhes/:id) com player quando há áudio.
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import Icone from '../components/Icone.jsx';
 import Spinner from '../components/Spinner.jsx';
 import BannerErro from '../components/BannerErro.jsx';
@@ -53,18 +53,58 @@ function PlayerAudio({ url }) {
   );
 }
 
+// Troca de registro sem voltar à lista: seletor + botões anterior/próximo
+function NavegacaoRegistros({ lista, atual }) {
+  const navegar = useNavigate();
+  const indice = lista.findIndex((a) => String(a.id) === String(atual.id));
+  const anterior = lista[indice - 1];
+  const proximo = lista[indice + 1];
+  const ir = (ave) => navegar(`/detalhes/${encodeURIComponent(ave.id)}`);
+
+  return (
+    <nav className="flex flex-col sm:flex-row sm:items-end gap-3 bg-neutral-50 border border-neutral-200 rounded-2xl p-4" aria-label="Trocar de registro">
+      <div className="flex-1">
+        <label htmlFor="seletor-registro" className="rotulo">Ver outro registro</label>
+        <select
+          id="seletor-registro"
+          className="campo"
+          value={String(atual.id)}
+          onChange={(e) => ir(lista.find((a) => String(a.id) === e.target.value))}
+        >
+          {lista.map((a) => (
+            <option key={a.id} value={String(a.id)}>{a.nome} ({formatarData(a.data)})</option>
+          ))}
+        </select>
+      </div>
+      <div className="flex items-center gap-2">
+        <button type="button" className="btn-contorno !py-2" onClick={() => ir(anterior)} disabled={!anterior} aria-label="Registro anterior">
+          <Icone nome="voltar" />Anterior
+        </button>
+        <span className="text-sm text-neutral-600 whitespace-nowrap" aria-live="polite">{indice + 1} de {lista.length}</span>
+        <button type="button" className="btn-contorno !py-2" onClick={() => ir(proximo)} disabled={!proximo} aria-label="Próximo registro">
+          Próximo<Icone nome="avancar" />
+        </button>
+      </div>
+    </nav>
+  );
+}
+
 export default function Detalhes() {
   const { id } = useParams();
   const { aves, carregando, offline, recarregar } = useAves();
 
   if (carregando) return <Spinner texto="Carregando ficha..." />;
 
+  // Mesma ordem da lista principal (mais recentes primeiro)
+  const lista = ordenarAves(aves, 'recentes');
   // Sem id na rota (menu "Detalhes"), mostra o registro mais recente
-  const ave = id ? aves.find((a) => String(a.id) === id) : ordenarAves(aves, 'recentes')[0];
+  const ave = id ? lista.find((a) => String(a.id) === id) : lista[0];
 
   return (
     <article className="max-w-4xl mx-auto bg-neutral-100 p-6 sm:p-8 rounded-3xl border border-neutral-200 space-y-6" aria-labelledby="titulo-especie">
       {offline && <BannerErro mensagem="Sem comunicação com o servidor. Mostrando dados salvos neste computador." aoTentarNovamente={recarregar} />}
+
+      {ave && lista.length > 1 && <NavegacaoRegistros lista={lista} atual={ave} />}
 
       {!ave ? (
         <>
