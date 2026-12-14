@@ -21,14 +21,27 @@ function Item({ rotulo, valor }) {
 function PlayerAudio({ url }) {
   const audioRef = useRef(null);
   const [tocando, setTocando] = useState(false);
+  const [atual, setAtual] = useState(0);
+  const [duracao, setDuracao] = useState(0);
+  const [carregando, setCarregando] = useState(true);
   const { notificar } = useToast();
 
   useEffect(() => {
     const audio = new Audio(url);
-    const aoTerminar = () => setTocando(false);
-    audio.addEventListener('ended', aoTerminar);
+    audio.preload = 'metadata';
+    setAtual(0); setDuracao(0); setTocando(false); setCarregando(true);
+    const eventos = {
+      loadedmetadata: () => { setDuracao(Number.isFinite(audio.duration) ? audio.duration : 0); setCarregando(false); },
+      timeupdate: () => setAtual(audio.currentTime),
+      ended: () => { setTocando(false); setAtual(0); audio.currentTime = 0; },
+      error: () => setCarregando(false)
+    };
+    Object.entries(eventos).forEach(([nome, fn]) => audio.addEventListener(nome, fn));
     audioRef.current = audio;
-    return () => { audio.pause(); audio.removeEventListener('ended', aoTerminar); };
+    return () => {
+      audio.pause();
+      Object.entries(eventos).forEach(([nome, fn]) => audio.removeEventListener(nome, fn));
+    };
   }, [url]);
 
   async function alternar() {
@@ -42,15 +55,54 @@ function PlayerAudio({ url }) {
     }
   }
 
+  function buscar(evento) {
+    const tempo = Number(evento.target.value);
+    audioRef.current.currentTime = tempo;
+    setAtual(tempo);
+  }
+
+  const progresso = duracao ? (atual / duracao) * 100 : 0;
+
   return (
-    <section className="bg-neutral-900 text-white p-5 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-3" aria-label="Gravação deste registro">
-      <h2 className="text-sm font-semibold">Gravação deste registro</h2>
-      <button type="button" onClick={alternar} className="btn bg-primary-600 hover:bg-primary-500 text-white">
-        <Icone nome={tocando ? 'pausa' : 'play'} />
-        {tocando ? 'Pausar' : 'Reproduzir áudio'}
-      </button>
+    <section className="bg-neutral-900 text-white p-5 rounded-3xl space-y-3" aria-label="Gravação deste registro">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-sm font-semibold">Gravação deste registro</h2>
+        <span className="text-xs text-neutral-300">{carregando ? 'Carregando áudio...' : !duracao ? 'Duração indisponível' : null}</span>
+      </div>
+      <div className="flex items-center gap-4">
+        <button
+          type="button"
+          onClick={alternar}
+          className="w-12 h-12 shrink-0 rounded-full bg-primary-600 hover:bg-primary-500 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          aria-label={tocando ? 'Pausar áudio' : 'Reproduzir áudio'}
+        >
+          <Icone nome={tocando ? 'pausa' : 'play'} className="w-5 h-5" />
+        </button>
+        <span className="text-sm tabular-nums w-11 text-right" aria-hidden="true">{formatarTempo(atual)}</span>
+        <input
+          type="range"
+          min="0"
+          max={duracao || 0}
+          step="0.1"
+          value={Math.min(atual, duracao || 0)}
+          onChange={buscar}
+          disabled={!duracao}
+          className="player-barra flex-1"
+          style={{ '--progresso': `${progresso}%` }}
+          aria-label="Andamento do áudio"
+          aria-valuetext={`${formatarTempo(atual)} de ${formatarTempo(duracao)}`}
+        />
+        <span className="text-sm tabular-nums w-11" aria-hidden="true">{formatarTempo(duracao)}</span>
+      </div>
     </section>
   );
+}
+
+// 75.4 -> "1:15"
+function formatarTempo(segundos) {
+  if (!Number.isFinite(segundos) || segundos < 0) return '0:00';
+  const s = Math.floor(segundos);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
 // Troca de registro sem voltar à lista: seletor + botões anterior/próximo
