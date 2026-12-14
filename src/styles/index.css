@@ -32,3 +32,25 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Barra de andamento do reprodutor de áudio (parte já tocada em verde) */
+.player-barra {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  cursor: pointer;
+  background: linear-gradient(to right, theme('colors.primary.400') var(--progresso, 0%), theme('colors.neutral.600') var(--progresso, 0%));
+}
+.player-barra:disabled { cursor: not-allowed; opacity: 0.5; }
+.player-barra:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+.player-barra::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: white;
+  border: none;
+}
+.player-barra::-moz-range-thumb { width: 16px; height: 16px; border-radius: 9999px; background: white; border: none; }
