@@ -35,11 +35,12 @@ export default function Explorar() {
   async function confirmarExclusao() {
     setApagando(true);
     try {
-      await apagarAve(alvo.id);
+      const resultado = await apagarAve(alvo.id);
       setAves((lista) => lista.filter((a) => String(a.id) !== String(alvo.id)));
-      notificar('Registro apagado com sucesso.');
+      if (resultado.pendente) notificar('Registro apagado neste computador. A exclusão será enviada ao servidor quando a conexão voltar.', 'aviso');
+      else notificar('Registro apagado com sucesso.');
     } catch {
-      notificar('Não foi possível apagar o registro. Verifique a conexão e tente novamente.', 'erro');
+      notificar('O servidor recusou a exclusão. Tente novamente mais tarde.', 'erro');
     } finally {
       setApagando(false);
       setAlvo(null);

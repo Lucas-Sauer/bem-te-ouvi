@@ -76,12 +76,12 @@ function NavegacaoRegistros({ lista, atual }) {
           ))}
         </select>
       </div>
-      <div className="flex items-center gap-2">
-        <button type="button" className="btn-contorno !py-2" onClick={() => ir(anterior)} disabled={!anterior} aria-label="Registro anterior">
+      <div className="flex items-center justify-between sm:justify-start gap-2">
+        <button type="button" className="btn-contorno !py-2 !px-3 sm:!px-5" onClick={() => ir(anterior)} disabled={!anterior} aria-label="Registro anterior">
           <Icone nome="voltar" />Anterior
         </button>
         <span className="text-sm text-neutral-600 whitespace-nowrap" aria-live="polite">{indice + 1} de {lista.length}</span>
-        <button type="button" className="btn-contorno !py-2" onClick={() => ir(proximo)} disabled={!proximo} aria-label="Próximo registro">
+        <button type="button" className="btn-contorno !py-2 !px-3 sm:!px-5" onClick={() => ir(proximo)} disabled={!proximo} aria-label="Próximo registro">
           Próximo<Icone nome="avancar" />
         </button>
       </div>
