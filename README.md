@@ -45,6 +45,7 @@ e as validações não dependem de React.
 ## Requisitos da disciplina
 - **3 telas com navegação:** Explorar (`/`), Novo registro (`/cadastro`), Detalhes (`/detalhes/:id`).
   Em Detalhes dá para trocar de registro sem voltar à lista (seletor e botões Anterior/Próximo).
+  Quando o registro tem gravação, Detalhes mostra um reprodutor com tempo atual, duração total e barra de andamento.
 - **Interações:** busca em tempo real, filtro por bioma, ordenação (mais recentes, mais antigas, A-Z), navegação entre registros em Detalhes, edição de registro, exportação CSV e exclusão com modal de confirmação.
 - **Formulário (7 campos):** nome, bioma, data, local, notas, link de áudio (opcional) e foto da ave (opcional, JPG/PNG/WebP até 5 MB, reduzida automaticamente).
   Regras: obrigatórios, nome ≥ 2 caracteres, notas entre 5 e 1000, data não futura, link de áudio direto (`.mp3`, `.ogg`, `.wav`...) que ainda é testado antes de salvar.
