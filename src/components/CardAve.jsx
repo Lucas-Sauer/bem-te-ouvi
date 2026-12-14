@@ -5,8 +5,8 @@ import { formatarData } from '../dominio/formatacao.js';
 function Indicador({ icone, texto, classe }) {
   return (
     <span className={`inline-flex items-center gap-1 text-xs font-semibold rounded-full px-2.5 py-1 ${classe}`}>
-      <Icone nome={icone} className="w-3.5 h-3.5" />
-      {texto}
+      <Icone nome={icone} className="w-3.5 h-3.5 shrink-0" />
+      <span className="truncate">{texto}</span>
     </span>
   );
 }
@@ -15,30 +15,32 @@ export default function CardAve({ ave, aoApagar }) {
   const destino = `/detalhes/${encodeURIComponent(ave.id)}`;
 
   return (
-    <article className="bg-neutral-100 border border-neutral-200 hover:border-primary-300 transition-colors rounded-3xl p-5 flex flex-col justify-between">
-      <div>
-        {ave.imagem && (
-          // object-contain mostra a foto inteira (sem cortar); as sobras ficam em cinza
-          <div className="bg-neutral-200 rounded-2xl mb-4 overflow-hidden">
-            <img src={ave.imagem} alt={`Foto de ${ave.nome}`} loading="lazy" className="w-full h-48 object-contain" />
-          </div>
-        )}
-        <div className="flex justify-between items-start gap-3 mb-2">
-          <h3 className="text-lg font-bold text-primary-900 leading-snug">
-            <Link to={destino} className="hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-600">{ave.nome}</Link>
-          </h3>
-          <span className="text-xs bg-tertiary-200 text-tertiary-900 font-semibold px-3 py-1 rounded-full whitespace-nowrap">{ave.bioma}</span>
-        </div>
-        <p className="text-sm text-neutral-700 mb-3">{ave.nota}</p>
-        {(ave.audio || ave.local) && (
-          <div className="flex flex-wrap gap-2 mb-4">
-            {ave.audio && <Indicador icone="audio" texto="Áudio" classe="bg-primary-100 text-primary-900" />}
-            {ave.local && <Indicador icone="local" texto={ave.local} classe="bg-neutral-200 text-neutral-800" />}
-          </div>
+    // Estrutura fixa: todos os cards têm a mesma altura, com ou sem foto, áudio ou local
+    <article className="h-full bg-neutral-100 border border-neutral-200 hover:border-primary-300 transition-colors rounded-3xl p-5 flex flex-col">
+      <div className="h-48 bg-neutral-200 rounded-2xl mb-4 overflow-hidden flex items-center justify-center shrink-0">
+        {ave.imagem ? (
+          <img src={ave.imagem} alt={`Foto de ${ave.nome}`} loading="lazy" className="w-full h-full object-cover" />
+        ) : (
+          <span className="flex flex-col items-center gap-2 text-neutral-500 text-xs font-semibold">
+            <Icone nome="imagem" className="w-8 h-8" />
+            Sem foto
+          </span>
         )}
       </div>
 
-      <div className="pt-4 border-t border-neutral-200 flex justify-between items-center gap-3">
+      <div className="flex justify-between items-start gap-3 mb-2">
+        <h3 className="text-lg font-bold text-primary-900 leading-snug min-w-0 truncate" title={ave.nome}>
+          <Link to={destino} className="hover:underline rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-600">{ave.nome}</Link>
+        </h3>
+        <span className="text-xs bg-tertiary-200 text-tertiary-900 font-semibold px-3 py-1 rounded-full whitespace-nowrap shrink-0">{ave.bioma}</span>
+      </div>
+      <p className="text-sm text-neutral-700 leading-5 h-10 line-clamp-2 mb-3" title={ave.nota}>{ave.nota}</p>
+      <div className="flex gap-2 h-7 mb-4 min-w-0 overflow-hidden">
+        {ave.audio && <Indicador icone="audio" texto="Áudio" classe="bg-primary-100 text-primary-900 shrink-0" />}
+        {ave.local && <Indicador icone="local" texto={ave.local} classe="bg-neutral-200 text-neutral-800 min-w-0" />}
+      </div>
+
+      <div className="mt-auto pt-4 border-t border-neutral-200 flex justify-between items-center gap-3">
         <span className="flex items-center gap-1.5 text-xs text-neutral-700"><Icone nome="calendario" />{formatarData(ave.data)}</span>
         <div className="flex items-center gap-2">
           <Link to={destino} aria-label={`Ver ficha de ${ave.nome}`} title="Ver ficha" className="btn-icone bg-primary-800 hover:bg-primary-900 focus-visible:ring-primary-600">
