@@ -1,0 +1,34 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* GUIA DE ESTILO
+   Cores:       Primary #1B4332 | Secondary #7D4F39 | Tertiary #A8DADC | Neutral #F8F9F1 (escalas no tailwind.config.js)
+   Tipografia:  Headline = Plus Jakarta Sans (font-titulo) | Body e Label = Be Vietnam Pro (font-sans)
+   Botões:      Primary, Secondary, Inverted e Outlined (+ botão de ícone circular)
+   Superfícies: cartões em neutral-100 com cantos bem arredondados (rounded-3xl) */
+@layer base {
+  body { @apply bg-neutral-50 text-neutral-800 font-sans antialiased; }
+  h1, h2, h3, h4 { @apply font-titulo; }
+}
+
+@layer components {
+  .rotulo { @apply block text-sm font-semibold text-neutral-700 mb-1; }
+  .campo { @apply w-full px-4 py-3 border border-neutral-300 rounded-xl bg-neutral-50 text-neutral-900 placeholder:text-neutral-600 focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-primary-600; }
+  .campo[type='file'] { @apply cursor-pointer file:mr-4 file:rounded-lg file:border-0 file:bg-primary-800 file:px-4 file:py-2 file:font-semibold file:text-white hover:file:bg-primary-900; }
+  .msg-erro { @apply text-erro-700 text-xs mt-1; }
+
+  .btn { @apply inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed; }
+  .btn-primario { @apply btn bg-primary-800 text-white hover:bg-primary-900; }
+  .btn-secundario { @apply btn bg-neutral-200 text-neutral-900 hover:bg-neutral-300; }
+  .btn-invertido { @apply btn bg-neutral-800 text-white hover:bg-neutral-900; }
+  .btn-contorno { @apply btn border border-neutral-500 text-neutral-800 hover:bg-neutral-200; }
+  .btn-perigo { @apply btn bg-erro-600 text-white hover:bg-erro-700; }
+
+  /* Botão de ícone circular (editar, ver, apagar...) */
+  .btn-icone { @apply inline-flex items-center justify-center w-9 h-9 rounded-full text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
