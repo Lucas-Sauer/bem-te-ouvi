@@ -8,7 +8,7 @@ const csp = {
   transformIndexHtml: (html) =>
     html.replace(
       '</title>',
-      `</title>\n    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src https: http:" />`
+      `</title>\n    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src https: http:" />`
     )
 };
 
