@@ -89,15 +89,44 @@ describe('cadastro (POST) e edição (PUT)', () => {
 });
 
 describe('exclusão (DELETE)', () => {
-  it('só esconde o registro se a API confirmar', async () => {
-    api.excluirAve.mockRejectedValue(FALHA);
-    await expect(apagarAve(1)).rejects.toThrow();
-    expect(memoria.has('aves_excluidas')).toBe(false);
-  });
-
   it('com a API confirmando, registra a exclusão', async () => {
     api.excluirAve.mockResolvedValue({});
-    await apagarAve(1);
+    const resultado = await apagarAve(1);
+    expect(resultado).toEqual({ api: true, pendente: false });
     expect(JSON.parse(memoria.get('aves_excluidas'))).toEqual([1]);
+  });
+
+  it('sem comunicação, apaga no computador e guarda a exclusão como pendente', async () => {
+    api.excluirAve.mockRejectedValue(FALHA); // erro sem status = sem comunicação
+    const resultado = await apagarAve(1);
+    expect(resultado).toEqual({ api: false, pendente: true });
+    expect(JSON.parse(memoria.get('aves_excluidas'))).toEqual([1]);
+    expect(JSON.parse(memoria.get('aves_exclusoes_pendentes'))).toEqual([1]);
+  });
+
+  it('se o servidor recusar (HTTP 400), não apaga nada', async () => {
+    api.excluirAve.mockRejectedValue(Object.assign(new Error('HTTP 400'), { status: 400 }));
+    await expect(apagarAve(1)).rejects.toThrow();
+    expect(memoria.has('aves_excluidas')).toBe(false);
+    expect(memoria.has('aves_exclusoes_pendentes')).toBe(false);
+  });
+
+  it('quando a conexão volta, envia as exclusões pendentes e limpa a fila', async () => {
+    api.excluirAve.mockRejectedValueOnce(FALHA);
+    await apagarAve(2);
+    api.listarAves.mockResolvedValue(DA_API);
+    api.excluirAve.mockResolvedValue({});
+    const { aves } = await obterAves();
+    expect(api.excluirAve).toHaveBeenLastCalledWith(2);
+    expect(JSON.parse(memoria.get('aves_exclusoes_pendentes'))).toEqual([]);
+    expect(aves.map((a) => a.id)).toEqual([1]);
+  });
+
+  it('se o reenvio falhar de novo, a exclusão continua na fila', async () => {
+    memoria.set('aves_exclusoes_pendentes', JSON.stringify([2]));
+    api.listarAves.mockResolvedValue(DA_API);
+    api.excluirAve.mockRejectedValue(FALHA);
+    await obterAves();
+    expect(JSON.parse(memoria.get('aves_exclusoes_pendentes'))).toEqual([2]);
   });
 });

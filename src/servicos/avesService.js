@@ -17,6 +17,7 @@ export async function obterAves() {
   try {
     base = await api.listarAves();
     gravar('aves_cache', base);
+    await sincronizarExclusoes(); // a conexão voltou: envia o que ficou pendente
   } catch {
     const cache = ler('aves_cache');
     base = cache.length ? cache : MOCK;
@@ -51,9 +52,36 @@ export async function atualizarAve(ave) {
   return { api: apiOk, local: gravar('aves_customizadas', novos) };
 }
 
-// Só remove localmente se a API confirmar; em caso de falha o erro sobe para a tela.
-export async function apagarAve(id) {
-  await api.excluirAve(id);
+function removerLocalmente(id) {
   gravar('aves_excluidas', [...ler('aves_excluidas'), id]);
   gravar('aves_customizadas', ler('aves_customizadas').filter((a) => !mesmo(a.id, id)));
+}
+
+// Apaga na API e localmente. Sem comunicação (status 0), apaga no computador e guarda
+// a exclusão numa fila para enviar quando a conexão voltar. Retorna { api, pendente }.
+// Se o servidor responder com erro (ex.: HTTP 400), nada é apagado e o erro sobe para a tela.
+export async function apagarAve(id) {
+  try {
+    await api.excluirAve(id);
+  } catch (erro) {
+    if (erro?.status) throw erro;
+    removerLocalmente(id);
+    gravar('aves_exclusoes_pendentes', [...ler('aves_exclusoes_pendentes'), id]);
+    return { api: false, pendente: true };
+  }
+  removerLocalmente(id);
+  return { api: true, pendente: false };
+}
+
+// Reenvia as exclusões feitas sem internet. Mantém na fila só as que ainda falharem.
+// Retorna quantas foram enviadas agora.
+export async function sincronizarExclusoes() {
+  const pendentes = ler('aves_exclusoes_pendentes');
+  if (!pendentes.length) return 0;
+  const restantes = [];
+  for (const id of pendentes) {
+    try { await api.excluirAve(id); } catch { restantes.push(id); }
+  }
+  gravar('aves_exclusoes_pendentes', restantes);
+  return pendentes.length - restantes.length;
 }
